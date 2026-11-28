@@ -17,7 +17,7 @@ public sealed class LauncherScriptTests
 
         var root = CreateTemporaryRepository();
         var sourcePath = Path.Combine(root, "src", "TeamsRelay.App", "Program.cs");
-        var exePath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe");
+        var exePath = TestHelpers.GetAppDebugPath(root, "TeamsRelay.exe");
         await File.WriteAllTextAsync(sourcePath, "internal static class Program { }");
         Directory.CreateDirectory(Path.GetDirectoryName(exePath)!);
         await File.WriteAllTextAsync(exePath, string.Empty);
@@ -45,7 +45,7 @@ public sealed class LauncherScriptTests
         }
 
         var root = CreateTemporaryRepository();
-        var dllPath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.dll");
+        var dllPath = TestHelpers.GetAppDebugPath(root, "TeamsRelay.dll");
         Directory.CreateDirectory(Path.GetDirectoryName(dllPath)!);
         await File.WriteAllTextAsync(dllPath, string.Empty);
 
@@ -75,7 +75,7 @@ public sealed class LauncherScriptTests
         var result = await InvokeDryRunAsync(root, ["--version"]);
 
         var expectedProjectPath = Path.Combine(root, "src", "TeamsRelay.App", "TeamsRelay.App.csproj");
-        var expectedLaunchPath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe");
+        var expectedLaunchPath = TestHelpers.GetAppDebugPath(root, "TeamsRelay.exe");
 
         Assert.True(result.BuildRequired.GetBoolean());
         Assert.False(result.StaleBuildDetected.GetBoolean());
@@ -98,16 +98,15 @@ public sealed class LauncherScriptTests
         }
 
         var root = CreateTemporaryRepository();
-        var debugDirectory = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug");
-        var oldOutputDirectory = Path.Combine(debugDirectory, "net9.0-windows");
+        var oldOutputDirectory = Path.Join(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows");
         Directory.CreateDirectory(oldOutputDirectory);
-        await File.WriteAllTextAsync(Path.Combine(oldOutputDirectory, "TeamsRelay.exe"), string.Empty);
-        await File.WriteAllTextAsync(Path.Combine(oldOutputDirectory, "TeamsRelay.dll"), string.Empty);
+        await File.WriteAllTextAsync(Path.Join(oldOutputDirectory, "TeamsRelay.exe"), string.Empty);
+        await File.WriteAllTextAsync(Path.Join(oldOutputDirectory, "TeamsRelay.dll"), string.Empty);
 
         var result = await InvokeDryRunAsync(root, ["--version"]);
 
         Assert.True(result.BuildRequired.GetBoolean());
-        Assert.Equal(Path.Combine(debugDirectory, "net10.0-windows", "TeamsRelay.exe"), result.LaunchPath.GetString());
+        Assert.Equal(TestHelpers.GetAppDebugPath(root, "TeamsRelay.exe"), result.LaunchPath.GetString());
     }
 
     [Theory]
@@ -122,7 +121,7 @@ public sealed class LauncherScriptTests
 
         var root = CreateTemporaryRepository();
         var sourcePath = Path.Combine(root, "src", "TeamsRelay.App", "CliApplication.cs");
-        var exePath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe");
+        var exePath = TestHelpers.GetAppDebugPath(root, "TeamsRelay.exe");
         await File.WriteAllTextAsync(sourcePath, "internal sealed class CliApplication { }");
         Directory.CreateDirectory(Path.GetDirectoryName(exePath)!);
         await File.WriteAllTextAsync(exePath, string.Empty);
@@ -150,7 +149,7 @@ public sealed class LauncherScriptTests
 
         var root = CreateTemporaryRepository();
         var sourcePath = Path.Combine(root, "src", "TeamsRelay.App", "CliApplication.cs");
-        var exePath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe");
+        var exePath = TestHelpers.GetAppDebugPath(root, "TeamsRelay.exe");
         await File.WriteAllTextAsync(sourcePath, "internal sealed class CliApplication { }");
         Directory.CreateDirectory(Path.GetDirectoryName(exePath)!);
         await File.WriteAllTextAsync(exePath, string.Empty);
@@ -174,7 +173,7 @@ public sealed class LauncherScriptTests
 
         var root = CreateTemporaryRepository();
         var sourcePath = Path.Combine(root, "src", "TeamsRelay.App", "Program.cs");
-        var outputDirectory = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows");
+        var outputDirectory = TestHelpers.GetAppDebugPath(root);
         var exePath = Path.Combine(outputDirectory, "TeamsRelay.exe");
         var dllPath = Path.Combine(outputDirectory, "TeamsRelay.dll");
 
@@ -204,7 +203,7 @@ public sealed class LauncherScriptTests
 
         var root = CreateTemporaryRepository();
         var sourcePath = Path.Combine(root, "src", "TeamsRelay.Core", "RelayPipeline.cs");
-        var outputDirectory = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows");
+        var outputDirectory = TestHelpers.GetAppDebugPath(root);
         var exePath = Path.Combine(outputDirectory, "TeamsRelay.exe");
         var appDllPath = Path.Combine(outputDirectory, "TeamsRelay.dll");
         var coreDllPath = Path.Combine(outputDirectory, "TeamsRelay.Core.dll");
