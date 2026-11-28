@@ -15,111 +15,75 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+    env:
+      NuGetAuditMode: all
+      WarningsAsErrors: NU1903;NU1904
 
     steps:
       - name: Check out repository
-        # actions/checkout v7.0.0
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up .NET
-        # actions/setup-dotnet v5.4.0
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "9.0.x"
+          global-json-file: global.json
 
       - name: Verify release metadata
         shell: pwsh
         run: |
           $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:GITHUB_REF_NAME
           if ($tag -ne $version) {
             throw "Tag '$tag' does not match VERSION '$version'."
           }
 
+      - name: Restore and audit dependencies
+        shell: pwsh
+        run: dotnet restore TeamsRelay.sln
+
       - name: Verify formatting
         shell: pwsh
-        run: dotnet format TeamsRelay.sln --verify-no-changes --verbosity minimal
+        run: dotnet format TeamsRelay.sln --no-restore --verify-no-changes --verbosity minimal
 
       - name: Build
         shell: pwsh
-        run: dotnet build TeamsRelay.sln -nodeReuse:false
+        run: dotnet build TeamsRelay.sln --no-restore -nodeReuse:false
 
       - name: Test
         shell: pwsh
-        run: dotnet test tests/TeamsRelay.Tests/TeamsRelay.Tests.csproj -nodeReuse:false
+        run: dotnet test tests/TeamsRelay.Tests/TeamsRelay.Tests.csproj --no-build --no-restore -nodeReuse:false
 
-      - name: Audit dependencies
+      - name: Package and verify both release variants
         shell: pwsh
-        run: dotnet list TeamsRelay.sln package --vulnerable --include-transitive
-
-      - name: Publish self-contained package
-        shell: pwsh
-        run: dotnet publish src/TeamsRelay.App/TeamsRelay.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish-self-contained
-
-      - name: Publish framework-dependent package
-        shell: pwsh
-        run: dotnet publish src/TeamsRelay.App/TeamsRelay.App.csproj -c Release -r win-x64 --self-contained false -o artifacts/publish
-
-      - name: Create release zips
-        id: package
-        shell: pwsh
-        run: |
-          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
-          $selfContainedDir = Join-Path $PWD "artifacts/publish-self-contained"
-          $frameworkDependentDir = Join-Path $PWD "artifacts/publish"
-          $selfContainedZipName = "TeamsRelay-win-x64-self-contained-$version.zip"
-          $frameworkDependentZipName = "TeamsRelay-win-x64-$version.zip"
-          $selfContainedZipPath = Join-Path $PWD $selfContainedZipName
-          $frameworkDependentZipPath = Join-Path $PWD $frameworkDependentZipName
-
-          foreach ($publishDirectory in @($selfContainedDir, $frameworkDependentDir)) {
-            if (-not (Test-Path (Join-Path $publishDirectory "config.json") -PathType Leaf)) {
-              throw "Published output is missing config.json: $publishDirectory"
-            }
-          }
-
-          if (Test-Path $selfContainedZipPath) {
-            Remove-Item $selfContainedZipPath -Force
-          }
-
-          if (Test-Path $frameworkDependentZipPath) {
-            Remove-Item $frameworkDependentZipPath -Force
-          }
-
-          Compress-Archive -Path (Join-Path $selfContainedDir "*") -DestinationPath $selfContainedZipPath -Force
-          Compress-Archive -Path (Join-Path $frameworkDependentDir "*") -DestinationPath $frameworkDependentZipPath -Force
-
-          "self_contained_zip_path=$selfContainedZipPath" >> $env:GITHUB_OUTPUT
-          "self_contained_zip_name=$selfContainedZipName" >> $env:GITHUB_OUTPUT
-          "framework_dependent_zip_path=$frameworkDependentZipPath" >> $env:GITHUB_OUTPUT
-          "framework_dependent_zip_name=$frameworkDependentZipName" >> $env:GITHUB_OUTPUT
+        run: ./scripts/package-release.ps1 -SourceTag $env:GITHUB_REF_NAME
 
       - name: Generate artifact attestations
-        # actions/attest v4.1.1
-        uses: actions/attest@a1948c3f048ba23858d222213b7c278aabede763
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
-            ${{ steps.package.outputs.self_contained_zip_name }}
-            ${{ steps.package.outputs.framework_dependent_zip_name }}
+            artifacts/TeamsRelay-win-x64-self-contained-${{ github.ref_name }}.zip
+            artifacts/TeamsRelay-win-x64-${{ github.ref_name }}.zip
 
       - name: Publish GitHub release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ github.ref_name }}
         run: |
-          $selfContainedZipPath = "${{ steps.package.outputs.self_contained_zip_path }}"
-          $frameworkDependentZipPath = "${{ steps.package.outputs.framework_dependent_zip_path }}"
+          $tag = $env:GITHUB_REF_NAME
+          $selfContainedZipPath = "artifacts/TeamsRelay-win-x64-self-contained-$tag.zip"
+          $frameworkDependentZipPath = "artifacts/TeamsRelay-win-x64-$tag.zip"
 
-          gh release view $env:TAG_NAME *> $null
+          gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            Write-Output "Release $env:TAG_NAME already exists; skipping publish to preserve tag immutability."
+            Write-Output "Release $tag already exists; skipping publish to preserve tag immutability."
           }
           else {
-            gh release create $env:TAG_NAME `
+            gh release create $tag `
               $selfContainedZipPath `
               $frameworkDependentZipPath `
-              --title "TeamsRelay $env:TAG_NAME" `
-              --notes "Windows self-contained and framework-dependent packages for TeamsRelay $env:TAG_NAME." `
+              --title "TeamsRelay $tag" `
+              --notes "Windows self-contained and framework-dependent packages for TeamsRelay $tag. The framework-dependent package requires the x64 .NET 10 Desktop Runtime." `
               --verify-tag
           }

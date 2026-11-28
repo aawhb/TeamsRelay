@@ -1,0 +1,63 @@
+<Project>
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Notices\README.md" TargetPath="licenses/README.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Notices\DotNet-LICENSE.txt" TargetPath="licenses/DotNet-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="IncludeTeamsRelayPublishNotices" AfterTargets="ComputeResolvedFilesToPublishList">
+    <!-- Locate notices for the exact package versions selected for publication. -->
+    <ItemGroup>
+      <_TeamsRelayLibraryAsset Include="@(ResolvedFileToPublish)"
+                              Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' and
+                                         ('%(ResolvedFileToPublish.NuGetPackageId)' == 'System.Management' or
+                                          '%(ResolvedFileToPublish.NuGetPackageId)' == 'System.CodeDom')" />
+    </ItemGroup>
+
+    <GetPackageDirectory Items="@(_TeamsRelayLibraryAsset)" PackageFolders="@(AssetsFilePackageFolder)">
+      <Output TaskParameter="Output" ItemName="_TeamsRelayLibraryPackage" />
+    </GetPackageDirectory>
+
+    <ItemGroup>
+      <_TeamsRelayLibraryNotice Include="@(_TeamsRelayLibraryPackage->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')">
+        <RelativePath>licenses/%(_TeamsRelayLibraryPackage.NuGetPackageId)/THIRD-PARTY-NOTICES.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </_TeamsRelayLibraryNotice>
+      <ResolvedFileToPublish Include="@(_TeamsRelayLibraryNotice)" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(SelfContained)' == 'true'">
+      <_TeamsRelayCoreRuntimePack Include="@(ResolvedRuntimePack)"
+                                 Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <_TeamsRelayDesktopRuntimePack Include="@(ResolvedRuntimePack)"
+                                    Condition="$([System.String]::Copy('%(ResolvedRuntimePack.NuGetPackageId)').StartsWith('Microsoft.WindowsDesktop.App.Runtime.'))" />
+
+      <ResolvedFileToPublish Include="@(_TeamsRelayCoreRuntimePack->'%(PackageDirectory)/LICENSE.TXT')">
+        <RelativePath>licenses/Microsoft.NETCore.App/LICENSE.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="@(_TeamsRelayCoreRuntimePack->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')">
+        <RelativePath>licenses/Microsoft.NETCore.App/THIRD-PARTY-NOTICES.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="@(_TeamsRelayDesktopRuntimePack->'%(PackageDirectory)/LICENSE')">
+        <RelativePath>licenses/Microsoft.WindowsDesktop.App/LICENSE.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="$(MSBuildThisFileDirectory)Notices\WPF-THIRD-PARTY-NOTICES.txt">
+        <RelativePath>licenses/Microsoft.WindowsDesktop.App/WPF-THIRD-PARTY-NOTICES.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="$(MSBuildThisFileDirectory)Notices\WindowsForms-THIRD-PARTY-NOTICES.txt">
+        <RelativePath>licenses/Microsoft.WindowsDesktop.App/WindowsForms-THIRD-PARTY-NOTICES.txt</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

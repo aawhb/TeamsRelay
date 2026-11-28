@@ -19,33 +19,36 @@ jobs:
   quality:
     name: Run quality checks
     runs-on: windows-latest
+    env:
+      NuGetAuditMode: all
+      WarningsAsErrors: NU1903;NU1904
 
     steps:
       - name: Check out repository
-        # actions/checkout v7.0.0
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up .NET
-        # actions/setup-dotnet v5.4.0
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "9.0.x"
+          global-json-file: global.json
+
+      - name: Restore and audit dependencies
+        shell: pwsh
+        run: dotnet restore TeamsRelay.sln
 
       - name: Verify formatting
         shell: pwsh
-        run: dotnet format TeamsRelay.sln --verify-no-changes --verbosity minimal
+        run: dotnet format TeamsRelay.sln --no-restore --verify-no-changes --verbosity minimal
 
       - name: Build
         shell: pwsh
-        run: dotnet build TeamsRelay.sln -nodeReuse:false
+        run: dotnet build TeamsRelay.sln --no-restore -nodeReuse:false
 
       - name: Test
         shell: pwsh
-        run: dotnet test tests/TeamsRelay.Tests/TeamsRelay.Tests.csproj -nodeReuse:false
-
-      - name: Audit dependencies
-        shell: pwsh
-        run: dotnet list TeamsRelay.sln package --vulnerable --include-transitive
+        run: dotnet test tests/TeamsRelay.Tests/TeamsRelay.Tests.csproj --no-build --no-restore -nodeReuse:false
 
       - name: Wrapper smoke
         shell: pwsh
@@ -73,10 +76,6 @@ jobs:
             throw "tr.cmd run --help failed."
           }
 
-      - name: Publish smoke
+      - name: Package and verify both release variants
         shell: pwsh
-        run: |
-          dotnet publish src/TeamsRelay.App/TeamsRelay.App.csproj -c Release -r win-x64 --self-contained false -o artifacts/publish
-          if (-not (Test-Path artifacts/publish/config.json -PathType Leaf)) {
-            throw "Published output is missing config.json."
-          }
+        run: ./scripts/package-release.ps1

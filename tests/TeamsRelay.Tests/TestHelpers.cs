@@ -17,6 +17,11 @@ internal static class TestHelpers
         return path;
     }
 
+    public static string GetAppDebugPath(string root, string? fileName = null)
+    {
+        return Path.Join(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", fileName);
+    }
+
     public static RelaySourceRecord CreateTeamsRecord(
         string extractedText,
         string eventKind = "window_opened",
