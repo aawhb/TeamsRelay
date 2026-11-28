@@ -62,7 +62,7 @@ function Resolve-DebugLaunchTarget {
         [string] $TargetFramework
     )
 
-    $debugOutputRoot = Join-Path $RepositoryRoot "src\TeamsRelay.App\bin\Debug"
+    $debugOutputRoot = Join-Path $RepositoryRoot (Join-Path "src\TeamsRelay.App\bin\Debug" $TargetFramework)
     $exeCandidate = Select-LatestCandidate -SearchRoot $debugOutputRoot -Filter "TeamsRelay.exe"
     if ($null -ne $exeCandidate) {
         return @{
@@ -85,7 +85,7 @@ function Resolve-DebugLaunchTarget {
         }
     }
 
-    $expectedExePath = Join-Path $debugOutputRoot (Join-Path $TargetFramework "TeamsRelay.exe")
+    $expectedExePath = Join-Path $debugOutputRoot "TeamsRelay.exe"
     return @{
         Exists = $false
         Kind = "exe"

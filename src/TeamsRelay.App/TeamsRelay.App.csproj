@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>TeamsRelay</AssemblyName>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,5 +20,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="TeamsRelay.Tests" />
   </ItemGroup>
+
+  <Import Project="PublishNotices.targets" />
 
 </Project>

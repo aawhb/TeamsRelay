@@ -31,8 +31,10 @@ TeamsRelay runs in the background on your Windows PC. When a Teams notification 
 
 GitHub Releases include two Windows ZIP variants:
 
-- `TeamsRelay-win-x64-self-contained-<version>.zip` — recommended, no .NET install needed
-- `TeamsRelay-win-x64-<version>.zip` — smaller, requires matching .NET runtime
+- `TeamsRelay-win-x64-self-contained-<version>.zip` bundles the runtime and is the recommended download.
+- `TeamsRelay-win-x64-<version>.zip` is smaller and requires the matching x64 .NET Desktop Runtime.
+  The published [0.1.1 release](https://github.com/aawhb/TeamsRelay/releases/tag/0.1.1) uses .NET 9.
+  Builds from this branch use the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
 Extract either ZIP before running it. Each includes a default `config.json` beside `TeamsRelay.exe`.
 
@@ -177,7 +179,7 @@ Working files under `runtime\` are managed automatically.
 
 ### Requirements
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) at the version in [`global.json`](global.json) or a later stable .NET 10 version
 - Optional: [`just`](https://github.com/casey/just) command runner (or use `.\tr.cmd`)
 
 ### Build, test, run
@@ -198,6 +200,9 @@ just logs                   # view logs
 just publish-self-contained   # recommended: artifacts\publish-self-contained\TeamsRelay.exe
 just publish                  # framework-dependent: artifacts\publish\TeamsRelay.exe
 ```
+
+To build and verify both Windows ZIPs locally, run `pwsh -File .\scripts\package-release.ps1`
+with PowerShell 7.3 or later. The script writes the archives to `artifacts\`.
 
 ### Project structure
 

@@ -20,8 +20,10 @@ that lands without an issue may be asked to revise approach during review.
 
 ## Development
 
-Prerequisites: .NET 9 SDK, [just](https://github.com/casey/just) (optional but
-convenient), KDE Connect paired with a test device.
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+at the version in [`global.json`](global.json) or a later stable .NET 10
+version. The [`just`](https://github.com/casey/just) command runner is optional.
+Use KDE Connect paired with a test device for local relay testing.
 
 ```powershell
 just ci             # restore + build + test

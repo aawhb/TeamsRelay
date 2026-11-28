@@ -112,8 +112,8 @@ public sealed class CliApplicationTests
         processOperations.Processes.Add(new LocalProcessInfo(
             42,
             "TeamsRelay.exe",
-            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.exe"),
-            $"\"{Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.exe")}\" logs --follow"));
+            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe"),
+            $"\"{Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe")}\" logs --follow"));
         var app = CreateCliApplication(root, stdout, stderr, processOperations);
 
         var exitCode = await app.RunAsync(["stop"]);
@@ -137,7 +137,7 @@ public sealed class CliApplicationTests
         processOperations.Processes.Add(new LocalProcessInfo(
             52,
             "TeamsRelay.exe",
-            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.exe"),
+            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe"),
             null));
         var app = CreateCliApplication(root, stdout, stderr, processOperations);
 
@@ -173,7 +173,7 @@ public sealed class CliApplicationTests
         processOperations.Processes.Add(new LocalProcessInfo(
             78,
             "TeamsRelay.exe",
-            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.exe"),
+            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe"),
             null));
         var app = CreateCliApplication(root, stdout, stderr, processOperations);
 
@@ -330,7 +330,7 @@ public sealed class CliApplicationTests
         var process = new LocalProcessInfo(
             1,
             "TeamsRelay.exe",
-            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.exe"),
+            Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.exe"),
             null);
 
         var matches = RepoLocalProcessFinder.IsRepoLocalTeamsRelayProcess(process, root);
@@ -342,7 +342,7 @@ public sealed class CliApplicationTests
     public void RepoLocalProcessFinderMatchesRepoLocalDotnetHostedProcess()
     {
         var root = TestHelpers.CreateTemporaryDirectory();
-        var dllPath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net9.0-windows", "TeamsRelay.dll");
+        var dllPath = Path.Combine(root, "src", "TeamsRelay.App", "bin", "Debug", "net10.0-windows", "TeamsRelay.dll");
         var process = new LocalProcessInfo(
             1,
             "dotnet.exe",
